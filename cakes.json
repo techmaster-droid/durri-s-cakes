@@ -1,0 +1,6 @@
+[
+  { "id": 1, "name": "Chocolate Cake", "price": 100, "image": "cake1.jpg" },
+  { "id": 2, "name": "Red Velvet", "price": 110, "image": "cake2.jpg" },
+  { "id": 3, "name": "Truffle Cake", "price": 120, "image": "cake3.jpg" },
+  { "id": 4, "name": "Fruit Cake", "price": 110, "image": "cake4.jpg" }
+]

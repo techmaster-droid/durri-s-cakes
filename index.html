@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Durri's Cake</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:wght@500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<section class="hero">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    <div class="logo">Durri's</div>
+    <div class="cart" onclick="toggleCart()">
+  🛒 <span id="cartCount">0</span>
+    </div>
+
+    <ul class="nav-links" id="navLinks">
+      <li>HOME</li>
+      <li>ABOUT</li>
+      <li>CAKES</li>
+      <li>CONTACT</li>
+    </ul>
+  </nav>
+  <div id="menuOverlay" class="menu-overlay" onclick="toggleMenu()"></div>
+
+  <!-- HERO -->
+  <div class="hero-content">
+
+    <div class="hero-text">
+      <h3>Made with love,</h3>
+      <h1>For Every Celebration</h1>
+      <p>Delicious handcrafted cakes made with the finest ingredients.</p>
+      <button onclick="scrollToCakes()">ORDER NOW →</button>
+
+      <script>
+
+        function updateCartCount() {
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.quantity;
+  });
+
+  document.getElementById("cartCount").innerText = total;
+}
+
+function scrollToCakes() {
+  document.getElementById("cakesSection").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+</script>
+    </div>
+
+    <div class="hero-image">
+      <img src="cake.png" alt="cake">
+    </div>
+
+  </div>
+
+</section>
+
+<section class="features-wrapper">
+  <div class="features">
+    <div class="feature">
+  <i class="fa-solid fa-cake-candles"></i>
+  <h4>Premium Quality</h4>
+  <p>We use the finest ingredients.</p>
+</div>
+
+<div class="feature">
+  <i class="fa-solid fa-utensils"></i>
+  <h4>Handcrafted</h4>
+  <p>Every cake is baked with love & care.</p>
+</div>
+
+<div class="feature">
+  <i class="fa-solid fa-truck"></i>
+  <h4>Timely Delivery</h4>
+  <p>On-time delivery for every celebration.</p>
+</div>
+
+  </div>
+</section>
+
+<div class="cakes-title">
+  <h2>OUR POPULAR CAKES</h2>
+</div>
+
+<section class="cakes" id="cakesSection">
+
+  <div class="cake-grid" id="cakeGrid"></div>
+
+  <script>
+
+  let cart = [];
+
+let showAll = false;
+
+let cakes = []; // 🔥 ADD THIS
+
+
+async function loadCakes() {
+  try {
+    const res = await fetch("./cakes.json"); // 🔥 add ./
+    cakes = await res.json();
+
+    console.log("Loaded:", cakes); // check in console
+
+    const grid = document.getElementById("cakeGrid");
+    grid.innerHTML = "";
+
+    const visibleCakes = showAll ? cakes : cakes.slice(0, 4);
+
+visibleCakes.forEach(cake => {
+  grid.innerHTML += `
+    <div class="cake-card">
+      <div class="cake-img">
+        <img src="${cake.image}">
+      </div>
+
+      <div class="cake-content">
+        <h4>${cake.name}</h4>
+        <p>QAR ${cake.price}</p>
+      </div>
+
+      <button class="add-btn" onclick="addToCart(${cake.id})">+</button>
+    </div>
+  `;
+});
+
+  } catch (err) {
+    console.error("ERROR LOADING CAKES:", err);
+  }
+}
+  
+  function toggleCart() {
+    document.getElementById("cartSidebar").classList.toggle("active");
+    renderCart();
+  }
+
+  function renderCart() {
+  const container = document.getElementById("cartItems");
+  const totalDiv = document.getElementById("cartTotal");
+
+  container.innerHTML = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price * item.quantity;
+
+    container.innerHTML += `
+      <div class="cart-item">
+        <span>${item.name} x ${item.quantity}</span>
+        <span>QAR ${item.price * item.quantity}</span>
+      </div>
+    `;
+  });
+
+  totalDiv.innerText = "Total: QAR " + total;
+}
+
+function buyNow() {
+  if (cart.length === 0) {
+    alert("Cart is empty!");
+    return;
+  }
+
+  let message = "Hello, I want to order:\n\n";
+
+  cart.forEach(item => {
+    message += `${item.name} x ${item.quantity} - QAR ${item.price * item.quantity}\n`;
+  });
+
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  message += `\nTotal: QAR ${total}`;
+
+  const phone = "97450915577"; // 👈 your WhatsApp number
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+  window.open(url, "_blank");
+}
+
+function addToCart(id) {
+
+
+  const selectedCake = cakes.find(c => c.id === id);
+
+  const existing = cart.find(item => item.id === id);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({ ...selectedCake, quantity: 1 });
+  }
+
+  updateCartCount();
+  alert("Added to cart 🛒");
+}
+
+window.addEventListener("click", function(e) {
+  const sidebar = document.getElementById("cartSidebar");
+
+  if (sidebar.classList.contains("active") &&
+      !sidebar.contains(e.target) &&
+      !e.target.closest(".cart")) {
+    sidebar.classList.remove("active");
+  }
+});
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    document.getElementById("cartSidebar").classList.remove("active");
+  }
+});
+
+function renderCart() {
+  const container = document.getElementById("cartItems");
+  const totalDiv = document.getElementById("cartTotal");
+
+  container.innerHTML = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price * item.quantity;
+
+    container.innerHTML += `
+      <div class="cart-item">
+
+        <div>
+          <strong>${item.name}</strong>
+          <p>QAR ${item.price}</p>
+        </div>
+
+        <div class="cart-controls">
+          <button onclick="decreaseQty(${item.id})">−</button>
+          <span>${item.quantity}</span>
+          <button onclick="increaseQty(${item.id})">+</button>
+        </div>
+
+        <div>
+          QAR ${item.price * item.quantity}
+        </div>
+
+        <span class="remove-btn" onclick="removeItem(${item.id})">❌</span>
+
+      </div>
+    `;
+  });
+
+  totalDiv.innerText = "Total: QAR " + total;
+}
+
+function increaseQty(id) {
+  const item = cart.find(c => c.id === id);
+  item.quantity += 1;
+
+  renderCart();
+  updateCartCount();
+}
+
+function decreaseQty(id) {
+  const item = cart.find(c => c.id === id);
+
+  if (item.quantity > 1) {
+    item.quantity -= 1;
+  } else {
+    // remove if quantity becomes 0
+    cart = cart.filter(c => c.id !== id);
+  }
+
+  renderCart();
+  updateCartCount();
+}
+
+function removeItem(id) {
+  cart = cart.filter(c => c.id !== id);
+
+  renderCart();
+  updateCartCount();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelector(".view-btn").onclick = () => {
+    showAll = true;
+
+    document.querySelector(".cakes").classList.add("expanded"); // ✅ ADD THIS
+
+
+    loadCakes();
+  };
+
+  loadCakes();
+});
+
+loadCakes();
+  </script>
+
+  <div id="cartSidebar" class="cart-sidebar">
+
+  <div class="cart-header">
+    <h3>Your Cart</h3>
+    <span class="close-cart" onclick="toggleCart()">✖</span>
+  </div>
+
+  <div id="cartItems"></div>
+
+  <h4 id="cartTotal">Total: QAR 0</h4>
+
+  <button class="buy-btn" onclick="buyNow()">BUY NOW</button>
+
+</div>
+
+</section>
+
+<div class="cakes-cta">
+  <button class="view-btn">VIEW ALL CAKES</button>
+</div>
+
+<section class="about">
+
+  <div class="about-text">
+    <h5>ABOUT US</h5>
+    <h2>Baking Moments</h2>
+    <h3>More Special ❤️</h3>
+
+    <p>
+      At Durri's Cakes, we believe every celebration deserves something sweet.
+      From birthdays to weddings, our cakes are crafted to make your moments unforgettable.
+    </p>
+
+    <button class="about-btn">LEARN MORE →</button>
+  </div>
+
+  <div class="about-image">
+    <img src="cake-making.jpeg" alt="cake">
+  </div>
+
+</section>
+
+<section class="bottom-bar">
+
+  <div class="bottom-item">
+    <i class="fa-regular fa-calendar"></i>
+      <h4>Easy Online Ordering</h4>
+      <p>Order in seconds</p>
+  </div>
+
+
+
+  <div class="bottom-item">
+    <i class="fa-solid fa-gift"></i>
+      <h4>For Every Occasion</h4>
+      <p>For every event</p>
+  </div>
+
+  <div class="bottom-item">
+    <i class="fa-solid fa-location-dot"></i>
+      <h4>Based in Qatar</h4>
+      <p>Supporting celebrations with love.</p>
+  </div>
+
+</section>
+
+<script>
+function toggleMenu() {
+  console.log("clicked"); // 👈 should print
+  document.getElementById("navLinks").classList.toggle("active");
+  document.getElementById("menuOverlay").classList.toggle("active");
+}
+
+document.querySelectorAll("#navLinks li").forEach(item => {
+  item.addEventListener("click", toggleMenu);
+});
+</script>
+
+
+<section class="social">
+  <h3>Connect With Us</h3>
+
+<div class="sticky-social">
+
+  <a href="https://wa.me/97450915577" class="social-btn whatsapp">
+    <i class="fa-brands fa-whatsapp"></i>
+    <span>WhatsApp</span>
+  </a>
+
+  <a href="https://www.instagram.com/durris_official?igsh=MXJsemphZ2UxOW82eg==" class="social-btn instagram">
+    <i class="fa-brands fa-instagram"></i>
+    <span>Instagram</span>
+  </a>
+
+</div>
+</section>
+
+</body>
+</html>
